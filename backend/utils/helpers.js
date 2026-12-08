@@ -95,6 +95,93 @@ export function sanitizeSettings(settings = {}) {
   return next;
 }
 
+export function linesToArray(value) {
+  if (Array.isArray(value)) return value.map((item) => String(item || "").trim()).filter(Boolean);
+  return String(value || "")
+    .split(/\r?\n|,/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export function mapDestination(row, { includeUnpublished = false } = {}) {
+  if (!row) return null;
+  if (!includeUnpublished && !row.published) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    href: `/destinations/${row.slug}`,
+    summary: row.summary || "",
+    body: parseJson(row.body, []),
+    highlights: parseJson(row.highlights, []),
+    bestFor: parseJson(row.best_for, []),
+    parkMatch: parseJson(row.park_match, []),
+    sortOrder: row.sort_order,
+    published: Boolean(row.published),
+  };
+}
+
+export function mapDestinationRegion(row, { includeUnpublished = false } = {}) {
+  if (!row) return null;
+  if (!includeUnpublished && !row.published) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    summary: row.summary || "",
+    body: parseJson(row.body, []),
+    destinationSlugs: parseJson(row.destination_slugs, []),
+    sortOrder: row.sort_order,
+    published: Boolean(row.published),
+  };
+}
+
+export function mapInspirationLink(row, { includeUnpublished = false } = {}) {
+  if (!row) return null;
+  if (!includeUnpublished && !row.published) return null;
+  return {
+    id: row.id,
+    label: row.label,
+    href: row.href,
+    sortOrder: row.sort_order,
+    published: Boolean(row.published),
+  };
+}
+
+export function mapInspirationTopic(row, { includeUnpublished = false } = {}) {
+  if (!row) return null;
+  if (!includeUnpublished && !row.published) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    eyebrow: row.eyebrow || "",
+    summary: row.summary || "",
+    body: parseJson(row.body, []),
+    ctaLabel: row.cta_label || "",
+    ctaHref: row.cta_href || "/contact",
+    relatedPostSlugs: parseJson(row.related_post_slugs, []),
+    sortOrder: row.sort_order,
+    published: Boolean(row.published),
+  };
+}
+
+export function mapInspirationMonth(row, { includeUnpublished = false } = {}) {
+  if (!row) return null;
+  if (!includeUnpublished && !row.published) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    climate: row.climate || "",
+    summary: row.summary || "",
+    highlights: parseJson(row.highlights, []),
+    bestFor: parseJson(row.best_for, []),
+    sortOrder: row.sort_order,
+    published: Boolean(row.published),
+  };
+}
+
 export function asyncHandler(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 }

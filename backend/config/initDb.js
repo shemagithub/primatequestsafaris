@@ -12,6 +12,13 @@ import {
   seedSettings,
   seedPosts,
 } from "../scripts/seed-data.js";
+import {
+  seedDestinations,
+  seedDestinationRegions,
+  seedInspirationLinks,
+  seedInspirationTopics,
+  seedInspirationMonths,
+} from "../scripts/seed-nav-content.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
@@ -52,6 +59,66 @@ async function tableExists(conn, database, table) {
 async function countRows(conn, table) {
   const [rows] = await conn.query(`SELECT COUNT(*) AS count FROM \`${table}\``);
   return Number(rows[0]?.count || 0);
+}
+
+async function upgradeDestinationRecords(conn) {
+  try {
+    const [legacy] = await conn.query(
+      "SELECT id FROM destinations WHERE slug = 'nyungwe-forest' LIMIT 1",
+    );
+    const [modern] = await conn.query(
+      "SELECT id FROM destinations WHERE slug = 'nyungwe-national-park' LIMIT 1",
+    );
+    if (legacy[0] && !modern[0]) {
+      await conn.query("UPDATE destinations SET slug = 'nyungwe-national-park' WHERE id = ?", [
+        legacy[0].id,
+      ]);
+    } else if (legacy[0] && modern[0]) {
+      await conn.query("DELETE FROM destinations WHERE id = ?", [legacy[0].id]);
+    }
+
+    for (const item of seedDestinations) {
+      await conn.query(
+        `UPDATE destinations SET
+          name = ?, summary = ?, body = ?, highlights = ?, best_for = ?, park_match = ?, sort_order = ?
+         WHERE slug = ?`,
+        [
+          item.name,
+          item.summary,
+          JSON.stringify(item.body || []),
+          JSON.stringify(item.highlights || []),
+          JSON.stringify(item.bestFor || []),
+          JSON.stringify(item.parkMatch || []),
+          item.sortOrder || 0,
+          item.slug,
+        ],
+      );
+    }
+  } catch (error) {
+    console.warn("Destination upgrade skipped:", error.message);
+  }
+}
+
+async function upgradeDestinationRegionRecords(conn) {
+  try {
+    for (const item of seedDestinationRegions) {
+      await conn.query(
+        `UPDATE destination_regions SET
+          name = ?, summary = ?, body = ?, destination_slugs = ?, sort_order = ?
+         WHERE slug = ?`,
+        [
+          item.name,
+          item.summary,
+          JSON.stringify(item.body || []),
+          JSON.stringify(item.destinationSlugs || []),
+          item.sortOrder || 0,
+          item.slug,
+        ],
+      );
+    }
+  } catch (error) {
+    console.warn("Destination region upgrade skipped:", error.message);
+  }
 }
 
 export async function createDefaultAdmin(conn) {
@@ -98,6 +165,11 @@ export async function ensureDatabase() {
     "subscribers",
     "settings",
     "posts",
+    "destinations",
+    "destination_regions",
+    "inspiration_links",
+    "inspiration_topics",
+    "inspiration_months",
   ];
   for (const table of required) {
     if (!(await tableExists(root, config.database, table))) {
@@ -211,6 +283,110 @@ export async function ensureDatabase() {
         [key, value],
       );
     }
+  }
+
+  if (!(await countRows(root, "destinations"))) {
+    for (const item of seedDestinations) {
+      await root.query(
+        `INSERT INTO destinations
+          (slug, name, summary, body, highlights, best_for, park_match, sort_order, published)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [
+          item.slug,
+          item.name,
+          item.summary,
+          JSON.stringify(item.body || []),
+          JSON.stringify(item.highlights || []),
+          JSON.stringify(item.bestFor || []),
+          JSON.stringify(item.parkMatch || []),
+          item.sortOrder || 0,
+        ],
+      );
+    }
+    console.log(`Seeded ${seedDestinations.length} destinations.`);
+  } else {
+    await upgradeDestinationRecords(root);
+  }
+
+  if (!(await countRows(root, "destination_regions"))) {
+    for (const item of seedDestinationRegions) {
+      await root.query(
+        `INSERT INTO destination_regions
+          (slug, name, summary, body, destination_slugs, sort_order, published)
+         VALUES (?, ?, ?, ?, ?, ?, 1)`,
+        [
+          item.slug,
+          item.name,
+          item.summary,
+          JSON.stringify(item.body || []),
+          JSON.stringify(item.destinationSlugs || []),
+          item.sortOrder || 0,
+        ],
+      );
+    }
+    console.log(`Seeded ${seedDestinationRegions.length} destination regions.`);
+  } else {
+    await upgradeDestinationRegionRecords(root);
+  }
+
+  try {
+    await root.query(
+      `UPDATE tours SET park = 'Nyungwe National Park' WHERE park IN ('Nyungwe Forest', 'Nyungwe Forest National Park')`,
+    );
+  } catch {
+    // Tours table may not exist yet on first boot.
+  }
+
+  if (!(await countRows(root, "inspiration_links"))) {
+    for (const item of seedInspirationLinks) {
+      await root.query(
+        `INSERT INTO inspiration_links (label, href, sort_order, published) VALUES (?, ?, ?, 1)`,
+        [item.label, item.href, item.sortOrder || 0],
+      );
+    }
+    console.log(`Seeded ${seedInspirationLinks.length} inspiration links.`);
+  }
+
+  if (!(await countRows(root, "inspiration_topics"))) {
+    for (const item of seedInspirationTopics) {
+      await root.query(
+        `INSERT INTO inspiration_topics
+          (slug, title, eyebrow, summary, body, cta_label, cta_href, related_post_slugs, sort_order, published)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [
+          item.slug,
+          item.title,
+          item.eyebrow || "",
+          item.summary || "",
+          JSON.stringify(item.body || []),
+          item.ctaLabel || "",
+          item.ctaHref || "/contact",
+          JSON.stringify(item.relatedPostSlugs || []),
+          item.sortOrder || 0,
+        ],
+      );
+    }
+    console.log(`Seeded ${seedInspirationTopics.length} inspiration topics.`);
+  }
+
+  if (!(await countRows(root, "inspiration_months"))) {
+    for (const item of seedInspirationMonths) {
+      await root.query(
+        `INSERT INTO inspiration_months
+          (slug, name, climate, summary, highlights, best_for, sort_order, published)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+        [
+          item.slug,
+          item.name,
+          item.climate || "",
+          item.summary || "",
+          JSON.stringify(item.highlights || []),
+          JSON.stringify(item.bestFor || []),
+          item.sortOrder || 0,
+        ],
+      );
+    }
+    console.log(`Seeded ${seedInspirationMonths.length} inspiration months.`);
   }
 
   await root.query(

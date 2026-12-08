@@ -2,6 +2,7 @@ import { Router } from "express";
 import { query } from "../config/db.js";
 import { ensurePostStoryMedia } from "../config/initDb.js";
 import { upload } from "../middleware/upload.js";
+import navContentRoutes from "./navContent.js";
 import {
   asyncHandler,
   CLEAN_CONSERVATION_BODY,
@@ -14,6 +15,7 @@ import {
 } from "../utils/helpers.js";
 
 const router = Router();
+router.use(navContentRoutes);
 const BUDGET_LABELS = ["Under $500", "$500–$1,500", "$1,500–$3,500", "$3,500+"];
 
 function asJson(value, fallback) {

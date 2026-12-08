@@ -37,7 +37,7 @@ export default function Tours() {
       <main id="main-content">
       
       {/* Header */}
-      <section className="relative pt-32 sm:pt-40 md:pt-48 pb-16 sm:pb-24 md:pb-32 bg-primary text-white overflow-hidden">
+      <section className="relative pt-36 sm:pt-44 md:pt-52 pb-16 sm:pb-24 md:pb-32 bg-primary text-white overflow-hidden">
         {/* CSS Diagonal Stripe Pattern */}
         <div className="absolute inset-0 pointer-events-none" style={{
           backgroundImage: 'repeating-linear-gradient(135deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 80px)'

@@ -61,7 +61,7 @@ export default function Gallery() {
       <main id="main-content">
       
       {/* Header */}
-      <section className="relative pt-32 sm:pt-40 md:pt-48 pb-12 sm:pb-20 bg-primary text-white">
+      <section className="relative pt-36 sm:pt-44 md:pt-52 pb-12 sm:pb-20 bg-primary text-white">
         <div className="container mx-auto px-4 md:px-6 text-center max-w-3xl">
           <ScrollReveal>
             <h1 className="text-4xl sm:text-6xl md:text-8xl text-display mb-4 sm:mb-6">Visual Journey</h1>
@@ -73,7 +73,7 @@ export default function Gallery() {
       </section>
 
       {/* Filter Bar */}
-      <section className="bg-primary/95 sticky top-[60px] sm:top-[72px] z-40 border-b border-accent/20 backdrop-blur-md">
+      <section className="bg-primary/95 sticky top-[96px] sm:top-[108px] z-40 border-b border-accent/20 backdrop-blur-md">
         <div className="container mx-auto px-4 overflow-x-auto no-scrollbar">
           <div className="flex justify-start sm:justify-center gap-2 sm:gap-4 py-3 sm:py-4 min-w-max">
             {categories.map((cat) => (

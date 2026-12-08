@@ -42,6 +42,11 @@ export const api = {
   posts: () => request<any[]>("/api/posts"),
   post: (slug: string) => request<any>(`/api/posts/${slug}`),
   settings: () => request<SiteSettings>("/api/settings"),
+  destinations: () => request<any[]>("/api/destinations"),
+  destinationRegions: () => request<any[]>("/api/destination-regions"),
+  inspirationLinks: () => request<any[]>("/api/inspiration-links"),
+  inspirationTopics: () => request<any[]>("/api/inspiration-topics"),
+  inspirationMonths: () => request<any[]>("/api/inspiration-months"),
   createInquiry: (payload: InquiryPayload) =>
     request("/api/inquiries", { method: "POST", body: JSON.stringify(payload) }),
   subscribe: (email: string) =>

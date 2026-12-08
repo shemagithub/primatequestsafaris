@@ -2,10 +2,12 @@ import { query } from "../config/db.js";
 
 const STATIC_PATHS = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/destinations", changefreq: "weekly", priority: "0.9" },
   { path: "/tours", changefreq: "weekly", priority: "0.9" },
   { path: "/about", changefreq: "monthly", priority: "0.7" },
   { path: "/gallery", changefreq: "weekly", priority: "0.6" },
-  { path: "/blog", changefreq: "weekly", priority: "0.7" },
+  { path: "/inspiration", changefreq: "weekly", priority: "0.7" },
+  { path: "/inspiration/when", changefreq: "monthly", priority: "0.6" },
   { path: "/contact", changefreq: "monthly", priority: "0.7" },
 ];
 
@@ -78,7 +80,7 @@ export async function buildSitemapXml() {
       const stamp = post.updated_at || post.published_at;
       const lastmod = stamp ? new Date(stamp).toISOString().slice(0, 10) : today;
       entries.push(
-        urlEntry(`${origin}/blog/${post.slug}`, {
+        urlEntry(`${origin}/inspiration/${post.slug}`, {
           lastmod,
           changefreq: "monthly",
           priority: "0.6",
@@ -86,7 +88,79 @@ export async function buildSitemapXml() {
       );
     }
   } catch {
-    // Blog URLs are optional if the table is not ready yet.
+    // Inspiration story URLs are optional if the table is not ready yet.
+  }
+
+  try {
+    const destinations = await query(
+      "SELECT slug, updated_at FROM destinations WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    for (const row of destinations) {
+      const lastmod = row.updated_at ? new Date(row.updated_at).toISOString().slice(0, 10) : today;
+      entries.push(
+        urlEntry(`${origin}/destinations/${row.slug}`, {
+          lastmod,
+          changefreq: "weekly",
+          priority: "0.8",
+        }),
+      );
+    }
+  } catch {
+    // Destination URLs are optional if the table is not ready yet.
+  }
+
+  try {
+    const regions = await query(
+      "SELECT slug, updated_at FROM destination_regions WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    for (const row of regions) {
+      const lastmod = row.updated_at ? new Date(row.updated_at).toISOString().slice(0, 10) : today;
+      entries.push(
+        urlEntry(`${origin}/destinations/region/${row.slug}`, {
+          lastmod,
+          changefreq: "monthly",
+          priority: "0.7",
+        }),
+      );
+    }
+  } catch {
+    // Region URLs are optional if the table is not ready yet.
+  }
+
+  try {
+    const topics = await query(
+      "SELECT slug, updated_at FROM inspiration_topics WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    for (const row of topics) {
+      const lastmod = row.updated_at ? new Date(row.updated_at).toISOString().slice(0, 10) : today;
+      entries.push(
+        urlEntry(`${origin}/inspiration/${row.slug}`, {
+          lastmod,
+          changefreq: "monthly",
+          priority: "0.6",
+        }),
+      );
+    }
+  } catch {
+    // Topic URLs are optional if the table is not ready yet.
+  }
+
+  try {
+    const months = await query(
+      "SELECT slug, updated_at FROM inspiration_months WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    for (const row of months) {
+      const lastmod = row.updated_at ? new Date(row.updated_at).toISOString().slice(0, 10) : today;
+      entries.push(
+        urlEntry(`${origin}/inspiration/when/${row.slug}`, {
+          lastmod,
+          changefreq: "monthly",
+          priority: "0.5",
+        }),
+      );
+    }
+  } catch {
+    // Month guide URLs are optional if the table is not ready yet.
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;

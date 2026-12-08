@@ -1,12 +1,72 @@
 import { Router } from "express";
 import { query } from "../config/db.js";
 import { ensurePostStoryMedia } from "../config/initDb.js";
-import { asyncHandler, mapPost, mapTour, sanitizeSettings } from "../utils/helpers.js";
+import {
+  asyncHandler,
+  mapDestination,
+  mapDestinationRegion,
+  mapInspirationLink,
+  mapInspirationMonth,
+  mapInspirationTopic,
+  mapPost,
+  mapTour,
+  sanitizeSettings,
+} from "../utils/helpers.js";
 import { sendMailSafe, mailConfig } from "../utils/mailer.js";
 import { inquiryAdminEmail, inquiryGuestEmail, subscriberAdminEmail, subscriberEmail } from "../utils/emailTemplates.js";
 
 const router = Router();
 const BUDGET_LABELS = ["Under $500", "$500–$1,500", "$1,500–$3,500", "$3,500+"];
+
+router.get(
+  "/destinations",
+  asyncHandler(async (_req, res) => {
+    const rows = await query(
+      "SELECT * FROM destinations WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    res.json(rows.map((row) => mapDestination(row)).filter(Boolean));
+  }),
+);
+
+router.get(
+  "/destination-regions",
+  asyncHandler(async (_req, res) => {
+    const rows = await query(
+      "SELECT * FROM destination_regions WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    res.json(rows.map((row) => mapDestinationRegion(row)).filter(Boolean));
+  }),
+);
+
+router.get(
+  "/inspiration-links",
+  asyncHandler(async (_req, res) => {
+    const rows = await query(
+      "SELECT * FROM inspiration_links WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    res.json(rows.map((row) => mapInspirationLink(row)).filter(Boolean));
+  }),
+);
+
+router.get(
+  "/inspiration-topics",
+  asyncHandler(async (_req, res) => {
+    const rows = await query(
+      "SELECT * FROM inspiration_topics WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    res.json(rows.map((row) => mapInspirationTopic(row)).filter(Boolean));
+  }),
+);
+
+router.get(
+  "/inspiration-months",
+  asyncHandler(async (_req, res) => {
+    const rows = await query(
+      "SELECT * FROM inspiration_months WHERE published = 1 ORDER BY sort_order ASC, id ASC",
+    );
+    res.json(rows.map((row) => mapInspirationMonth(row)).filter(Boolean));
+  }),
+);
 
 router.get(
   "/tours",

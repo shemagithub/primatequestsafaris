@@ -1,3 +1,21 @@
+# Allow SPA assets, API, fonts, and analytics (overrides overly strict host CSP)
+<IfModule mod_headers.c>
+  Header unset Content-Security-Policy
+  Header unset Content-Security-Policy-Report-Only
+  Header always unset Content-Security-Policy
+  Header always unset Content-Security-Policy-Report-Only
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://backend.primatequestsafaris.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; connect-src 'self' https://backend.primatequestsafaris.com https://www.google-analytics.com https://www.googletagmanager.com https://fonts.googleapis.com https://fonts.gstatic.com; media-src 'self' https: data: blob:; worker-src 'self' blob:; manifest-src 'self'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# LiteSpeed: same CSP override when Apache-style Header alone is ignored
+<IfModule LiteSpeed>
+  Header unset Content-Security-Policy
+  Header always unset Content-Security-Policy
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://backend.primatequestsafaris.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; connect-src 'self' https://backend.primatequestsafaris.com https://www.google-analytics.com https://www.googletagmanager.com https://fonts.googleapis.com https://fonts.gstatic.com; media-src 'self' https: data: blob:; worker-src 'self' blob:; manifest-src 'self'"
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /

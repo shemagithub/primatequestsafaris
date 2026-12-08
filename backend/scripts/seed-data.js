@@ -67,13 +67,13 @@ export const seedTours = [
   {
     slug: "chimp-trekking",
     title: "Chimpanzee Trekking",
-    park: "Nyungwe Forest",
+    park: "Nyungwe National Park",
     duration: "2-4 Days",
     price: "From $200/person",
     description:
       "Track our closest living relatives through the oldest rainforest in central Africa, home to vibrant biodiversity.",
     long_description:
-      "Nyungwe Forest National Park is one of Africa's oldest rainforests — a cathedral of ancient trees where chimpanzees, colobus monkeys, and over 300 bird species thrive. Follow experienced trackers through moss-covered trails as chimpanzee calls echo through the canopy. The experience is raw, immersive, and unlike anything on the savanna.",
+      "Nyungwe National Park is one of Africa's oldest rainforests — a UNESCO-listed Albertine Rift forest where chimpanzees, colobus monkeys, and nearly 300 bird species thrive. Follow experienced trackers through moss-covered trails as chimpanzee calls echo through the canopy. The experience is raw, immersive, and unlike anything on the savanna.",
     highlights: [
       "Track wild chimpanzees in ancient montane rainforest",
       "Canopy walkway — 70m above the forest floor",
@@ -183,7 +183,7 @@ export const seedTours = [
       "This is Rwanda in full — from the misty volcanoes of the north to the ancient rainforest of Nyungwe and the sweeping savannas of Akagera. Over seven days you'll encounter mountain gorillas, chimpanzees, the Big Five, and the resilient spirit of Kigali. Every transfer, lodge, and guide is handpicked for seamless luxury.",
     highlights: [
       "Mountain gorilla trekking in Volcanoes NP",
-      "Chimpanzee tracking in Nyungwe Forest",
+      "Chimpanzee tracking in Nyungwe National Park",
       "Big Five game drives in Akagera National Park",
       "Kigali Genocide Memorial and city tour",
       "Handpicked luxury lodges throughout",
@@ -206,8 +206,8 @@ export const seedTours = [
       },
       {
         day: 4,
-        title: "Nyungwe Forest",
-        body: "Scenic transfer to Nyungwe. Canopy walkway and forest lodge arrival.",
+        title: "Nyungwe National Park",
+        body: "Scenic transfer to Nyungwe National Park. Canopy walkway and forest lodge arrival.",
       },
       {
         day: 5,
@@ -328,13 +328,13 @@ export const seedTours = [
     highlights: [
       "290+ bird species across two distinct ecosystems",
       "Albertine Rift endemics — including Rockefeller's sunbird",
-      "Nyungwe Forest and Akagera National Park",
+      "Nyungwe National Park and Akagera National Park",
       "Expert ornithologist guide with quality optics",
       "Shoebill stork excursion (seasonal, Uganda day trip optional)",
     ],
     itinerary: [
-      { day: 1, title: "Arrival & Nyungwe", body: "Transfer from Kigali to Nyungwe Forest. Afternoon introductory birding walk around lodge grounds." },
-      { day: 2, title: "Nyungwe Forest Birding", body: "Full day forest birding — target Albertine Rift endemics, turacos, and hornbills. Canopy walkway for canopy species." },
+      { day: 1, title: "Arrival & Nyungwe", body: "Transfer from Kigali to Nyungwe National Park. Afternoon introductory birding walk around lodge grounds." },
+      { day: 2, title: "Nyungwe National Park Birding", body: "Full day forest birding — target Albertine Rift endemics, turacos, and hornbills. Canopy walkway for canopy species." },
       { day: 3, title: "Nyungwe Deep Forest", body: "Early morning birding on forest trails. Afternoon transfer toward Akagera." },
       { day: 4, title: "Akagera Wetlands & Savanna", body: "Lake Ihema boat safari for waterbirds, papyrus gonolek, and fish eagles. Afternoon savanna raptor watch." },
       { day: 5, title: "Final Birding & Departure", body: "Morning birding session. Return to Kigali with species checklist review." },
@@ -358,7 +358,7 @@ export const seedTours = [
     group_size: "Small groups up to 6 birders",
     image: "/uploads/birding.jpg",
     gallery: [
-      { src: "/uploads/birding.jpg", caption: "Endemic species in Nyungwe Forest" },
+      { src: "/uploads/birding.jpg", caption: "Endemic species in Nyungwe National Park" },
       { src: "/uploads/chimp-nyungwe.jpg", caption: "Forest canopy birding" },
       { src: "/uploads/rwanda-hills.jpg", caption: "Albertine Rift landscapes" },
       { src: "/uploads/rwanda-safari.jpg", caption: "Akagera wetland species" },

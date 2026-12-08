@@ -107,7 +107,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.8 }}
           >
-            <Link href="/tours">
+            <Link href="/destinations">
               <div className="inline-flex items-center gap-3 bg-accent text-primary px-6 sm:px-8 py-3.5 sm:py-4 uppercase tracking-wider font-semibold hover:bg-white hover:text-primary transition-all duration-300 cursor-pointer relative overflow-hidden group text-sm sm:text-base">
                 <span className="relative z-10 flex items-center gap-3">{settings.hero_cta} <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" /></span>
                 <div className="absolute inset-0 bg-white/40 -translate-x-full group-hover:animate-[shimmer_1s_ease-in-out_infinite] z-0" />
@@ -337,10 +337,10 @@ export default function Home() {
           <ScrollReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-16 gap-6">
               <div className="max-w-2xl">
-                <h2 className="text-primary text-sm font-bold uppercase tracking-[0.2em] mb-4">The Journal</h2>
+                <h2 className="text-primary text-sm font-bold uppercase tracking-[0.2em] mb-4">Inspiration</h2>
                 <h3 className="text-4xl sm:text-5xl md:text-6xl text-display text-foreground leading-tight">Stories from the forest</h3>
               </div>
-              <Link href="/blog">
+              <Link href="/inspiration">
                 <div className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors cursor-pointer uppercase tracking-wider font-semibold text-sm group">
                   All stories <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -350,7 +350,7 @@ export default function Home() {
           <div className="grid md:grid-cols-3 gap-8">
             {posts.slice(0, 3).map((post, index) => (
               <ScrollReveal key={post.slug} delay={index * 0.1} direction="up">
-                <Link href={`/blog/${post.slug}`}>
+                <Link href={`/inspiration/${post.slug}`}>
                   <article className="group cursor-pointer h-full">
                     <div className="relative h-56 overflow-hidden mb-6">
                       <SeoImage src={post.image} alt={post.title} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-[1.04]" />

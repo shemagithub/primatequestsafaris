@@ -1,7 +1,7 @@
 import { Link } from "wouter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Facebook, Instagram, Twitter, MapPin, Mail, Phone } from "lucide-react";
-import logoUrl from "@/assets/logo.png";
+import logoFallback from "@/assets/logo.png";
 import { useSite } from "@/context/SiteContext";
 import { api } from "@/lib/api";
 
@@ -10,7 +10,20 @@ export default function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [statusText, setStatusText] = useState("");
-  const logo = settings.logo || logoUrl;
+  const logo = (settings.logo || "").trim() || "/logo.png";
+  const [logoSrc, setLogoSrc] = useState(logo);
+
+  useEffect(() => {
+    setLogoSrc(logo);
+  }, [logo]);
+
+  const handleLogoError = () => {
+    setLogoSrc((current) => {
+      if (current === logoFallback) return current;
+      if (current === "/logo.png") return logoFallback;
+      return "/logo.png";
+    });
+  };
 
   const subscribe = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -78,7 +91,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           <div className="space-y-6">
             <Link href="/">
-              <img src={logo} alt="Primate Quest Safaris" className="h-16 w-auto cursor-pointer" />
+              <span className="inline-flex bg-black px-3 py-2.5 cursor-pointer">
+                <img
+                  src={logoSrc}
+                  alt="Primate Quest Safaris"
+                  onError={handleLogoError}
+                  className="h-20 sm:h-24 w-auto max-w-[18rem] object-contain object-left"
+                />
+              </span>
             </Link>
             <p className="text-primary-foreground/80 font-sans leading-relaxed text-sm">
               {settings.footer_blurb}
@@ -124,12 +144,12 @@ export default function Footer() {
           <div>
             <h4 className="text-2xl text-display text-accent mb-6">Company</h4>
             <ul className="space-y-4 text-sm text-primary-foreground/80 font-sans">
+              <li><Link href="/destinations"><span className="hover:text-accent transition-colors cursor-pointer">Destinations</span></Link></li>
               <li><Link href="/about"><span className="hover:text-accent transition-colors cursor-pointer">Our Story</span></Link></li>
-              <li><Link href="/blog"><span className="hover:text-accent transition-colors cursor-pointer">Journal</span></Link></li>
+              <li><Link href="/inspiration"><span className="hover:text-accent transition-colors cursor-pointer">Inspiration</span></Link></li>
               <li><Link href="/gallery"><span className="hover:text-accent transition-colors cursor-pointer">Gallery</span></Link></li>
-              <li><Link href="/about"><span className="hover:text-accent transition-colors cursor-pointer">Conservation</span></Link></li>
+              <li><Link href="/tours"><span className="hover:text-accent transition-colors cursor-pointer">Expeditions</span></Link></li>
               <li><Link href="/contact"><span className="hover:text-accent transition-colors cursor-pointer">Contact Us</span></Link></li>
-              <li><a href="#" className="hover:text-accent transition-colors">Terms & Conditions</a></li>
             </ul>
           </div>
 
@@ -140,10 +160,35 @@ export default function Footer() {
                 <MapPin size={18} className="text-accent mt-0.5 shrink-0" />
                 <span>{settings.address_line1}<br />{settings.address_city}</span>
               </li>
-              <li className="flex items-center gap-3">
-                <Phone size={18} className="text-accent shrink-0" />
-                <a href={`tel:${settings.phone?.replace(/\s/g, "")}`} className="hover:text-accent transition-colors">{settings.phone}</a>
-              </li>
+              {settings.phone ? (
+                <li className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3">
+                    <Phone size={18} className="text-accent shrink-0" />
+                    <a
+                      href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                      className="hover:text-accent transition-colors"
+                    >
+                      {settings.phone}
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap gap-3 pl-8 text-xs font-semibold uppercase tracking-[0.14em]">
+                    <a
+                      href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                      className="hover:text-accent transition-colors"
+                    >
+                      Call
+                    </a>
+                    <a
+                      href={`https://wa.me/${(settings.whatsapp || settings.phone).replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hello Primate Quest Safaris — I would like to enquire about a safari.")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-accent transition-colors"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                </li>
+              ) : null}
               <li className="flex items-center gap-3">
                 <Mail size={18} className="text-accent shrink-0" />
                 <a href={`mailto:${settings.email}`} className="hover:text-accent transition-colors">{settings.email}</a>

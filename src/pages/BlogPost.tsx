@@ -157,9 +157,11 @@ function StoryPhoto({
 }
 
 export default function BlogPost() {
-  const [, params] = useRoute("/blog/:slug");
+  const [, inspirationParams] = useRoute("/inspiration/:slug");
+  const [, blogParams] = useRoute("/blog/:slug");
+  const slug = inspirationParams?.slug || blogParams?.slug;
   const { posts, settings } = useSite();
-  const post = posts.find((item) => item.slug === params?.slug || item.id === params?.slug);
+  const post = posts.find((item) => item.slug === slug || item.id === slug);
   const related = posts.filter((item) => item.slug !== post?.slug).slice(0, 2);
   const photos = post ? storyImages(post) : [];
   const blocks = post ? buildStory(post) : [];
@@ -170,8 +172,8 @@ export default function BlogPost() {
             organizationJsonLd(settings),
             breadcrumbJsonLd([
               { name: "Home", path: "/" },
-              { name: "Blog", path: "/blog" },
-              { name: post.title, path: `/blog/${post.slug}` },
+              { name: "Inspiration", path: "/inspiration" },
+              { name: post.title, path: `/inspiration/${post.slug}` },
             ]),
             articleJsonLd(post),
           )
@@ -189,7 +191,7 @@ export default function BlogPost() {
       <Seo
         title={post.title}
         description={truncateMeta(post.excerpt || post.body, 158)}
-        path={`/blog/${post.slug}`}
+        path={`/inspiration/${post.slug}`}
         image={post.image}
         type="article"
         jsonLd={jsonLd}
@@ -208,9 +210,9 @@ export default function BlogPost() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#0c2410] via-[#0c2410]/50 to-[#0c2410]/15" />
           <div className="relative z-10 container mx-auto px-4 md:px-6 pb-14 sm:pb-20 pt-36 max-w-5xl">
             <ScrollReveal>
-              <Link href="/blog">
+              <Link href="/inspiration">
                 <span className="inline-flex items-center gap-2 text-accent text-xs font-bold uppercase tracking-[0.22em] mb-8 cursor-pointer hover:text-white transition-colors">
-                  <ArrowLeft size={16} /> The Journal
+                  <ArrowLeft size={16} /> Inspiration
                 </span>
               </Link>
               <div className="flex flex-wrap items-center gap-3 text-accent text-[11px] font-bold uppercase tracking-[0.22em] mb-5">
@@ -321,7 +323,7 @@ export default function BlogPost() {
               <h2 className="text-sm font-bold uppercase tracking-[0.22em] text-accent mb-8">Continue reading</h2>
               <div className="grid md:grid-cols-2 gap-8">
                 {related.map((item) => (
-                  <Link key={item.slug} href={`/blog/${item.slug}`}>
+                  <Link key={item.slug} href={`/inspiration/${item.slug}`}>
                     <article className="group grid sm:grid-cols-[12rem_1fr] gap-5 cursor-pointer">
                       <div className="h-44 sm:h-full overflow-hidden">
                         <SeoImage

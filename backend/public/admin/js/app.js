@@ -11,11 +11,18 @@ const state = {
   faqs: [],
   subscribers: [],
   posts: [],
+  destinations: [],
+  destinationRegions: [],
+  inspirationLinks: [],
+  inspirationTopics: [],
+  inspirationMonths: [],
   settings: {},
   inquiryFilter: "all",
   inquirySearch: "",
   editing: null,
   galleryEdit: null,
+  destTab: "places",
+  inspirationTab: "links",
   menuOpen: false,
   searchTimer: null,
 };
@@ -250,18 +257,16 @@ function layout(title, subtitle, inner, actions = "") {
       <div class="sidebar-overlay" data-action="close-menu"></div>
       <aside class="sidebar">
         <div class="brand">
-          <img src="${escapeHtml(logo)}" alt="Primate Quest" />
-          <div>
-            <strong>Primate Quest</strong>
-            <span>Admin Panel</span>
-          </div>
+          <img src="${escapeHtml(logo)}" alt="Primate Quest Safaris" />
         </div>
         <nav class="nav">
           ${navItem("/dashboard", "layout-dashboard", "Dashboard")}
           ${navItem("/home", "house", "Home page")}
+          ${navItem("/destinations", "globe-2", "Destinations")}
           ${navItem("/tours", "map", "Tours")}
           ${navItem("/about", "book-open", "About page")}
-          ${navItem("/blog", "pen-line", "Blog")}
+          ${navItem("/inspiration", "compass", "Inspiration")}
+          ${navItem("/blog", "pen-line", "Stories")}
           ${navItem("/inquiries", "inbox", "Inquiries", newCount)}
           ${navItem("/gallery", "images", "Gallery")}
           ${navItem("/testimonials", "quote", "Testimonials")}
@@ -808,6 +813,196 @@ function faqsView() {
   );
 }
 
+function linesValue(value) {
+  return Array.isArray(value) ? value.join("\n") : String(value || "");
+}
+
+function tabButtons(tabs, active, action) {
+  return `<div class="toolbar" style="margin:0 0 16px;gap:8px;flex-wrap:wrap">
+    ${tabs.map(([key, label]) => `
+      <button class="btn sm ${active === key ? "gold" : "ghost"}" type="button" data-action="${action}" data-tab="${key}">${label}</button>
+    `).join("")}
+  </div>`;
+}
+
+function destinationsView() {
+  const tab = state.destTab || "places";
+  const placesTable = state.destinations.length
+    ? `<table class="stack-table"><thead><tr><th>Place</th><th>Summary</th><th></th></tr></thead><tbody>
+      ${state.destinations.map((item) => `
+        <tr>
+          <td data-label="Place"><strong>${escapeHtml(item.name)}</strong><br><code>/${escapeHtml(item.slug)}</code><br>
+            <span class="badge ${item.published ? "on" : "off"}">${item.published ? "Live" : "Hidden"}</span></td>
+          <td data-label="Summary">${escapeHtml(item.summary || "")}</td>
+          <td class="row-actions">
+            <button class="btn sm ghost" data-action="edit-destination" data-id="${item.id}">Edit</button>
+            <button class="btn sm danger" data-action="delete-destination" data-id="${item.id}">Delete</button>
+          </td>
+        </tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><i data-lucide="globe-2"></i>No destinations yet.</div>`;
+
+  const regionsTable = state.destinationRegions.length
+    ? `<table class="stack-table"><thead><tr><th>Region</th><th>Places</th><th></th></tr></thead><tbody>
+      ${state.destinationRegions.map((item) => `
+        <tr>
+          <td data-label="Region"><strong>${escapeHtml(item.name)}</strong><br><code>/${escapeHtml(item.slug)}</code><br>
+            <span class="badge ${item.published ? "on" : "off"}">${item.published ? "Live" : "Hidden"}</span></td>
+          <td data-label="Places">${escapeHtml((item.destinationSlugs || []).join(", "))}</td>
+          <td class="row-actions">
+            <button class="btn sm ghost" data-action="edit-destination-region" data-id="${item.id}">Edit</button>
+            <button class="btn sm danger" data-action="delete-destination-region" data-id="${item.id}">Delete</button>
+          </td>
+        </tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><i data-lucide="map"></i>No regions yet.</div>`;
+
+  const placesForm = `<form class="panel" id="destination-form" style="margin-bottom:18px">
+      <div class="panel-head"><span class="dot"></span><h2>Add or edit destination</h2></div>
+      <p class="field-hint" style="margin:0 0 16px">These places appear in the Destinations mega-menu and on destination pages. Use one line per bullet for lists.</p>
+      <div class="form-grid">
+        ${field({ name: "name", label: "Name", placeholder: "Volcanoes National Park", required: true })}
+        ${field({ name: "slug", label: "URL slug", placeholder: "volcanoes-national-park", hint: "Leave blank to generate from the name." })}
+        ${field({ name: "summary", label: "Short summary", multiline: true, extra: "full", required: true })}
+        ${field({ name: "body", label: "Page body (one paragraph per line)", multiline: true, extra: "full" })}
+        ${field({ name: "highlights", label: "Highlights (one per line)", multiline: true, extra: "full" })}
+        ${field({ name: "bestFor", label: "Best for (one per line)", multiline: true, extra: "full" })}
+        ${field({ name: "parkMatch", label: "Tour matching keywords (one per line)", multiline: true, extra: "full", hint: "Used to link related tours, e.g. Volcanoes" })}
+        ${field({ name: "sortOrder", label: "Sort order", type: "number", value: "0" })}
+        <div class="switch"><input type="checkbox" name="published" checked /> Published</div>
+        <input type="hidden" name="id" />
+      </div>
+      <button class="btn gold" style="margin-top:16px" type="submit">Save destination</button>
+    </form>`;
+
+  const regionsForm = `<form class="panel" id="destination-region-form" style="margin-bottom:18px">
+      <div class="panel-head"><span class="dot"></span><h2>Add or edit region</h2></div>
+      <p class="field-hint" style="margin:0 0 16px">Regions appear in the third Destinations menu column.</p>
+      <div class="form-grid">
+        ${field({ name: "name", label: "Name", placeholder: "Volcanoes & Northwest", required: true })}
+        ${field({ name: "slug", label: "URL slug", placeholder: "volcanoes-northwest" })}
+        ${field({ name: "summary", label: "Short summary", multiline: true, extra: "full", required: true })}
+        ${field({ name: "body", label: "Page body (one paragraph per line)", multiline: true, extra: "full" })}
+        ${field({ name: "destinationSlugs", label: "Destination slugs (one per line)", multiline: true, extra: "full", hint: "Must match destination URL slugs." })}
+        ${field({ name: "sortOrder", label: "Sort order", type: "number", value: "0" })}
+        <div class="switch"><input type="checkbox" name="published" checked /> Published</div>
+        <input type="hidden" name="id" />
+      </div>
+      <button class="btn gold" style="margin-top:16px" type="submit">Save region</button>
+    </form>`;
+
+  return layout(
+    "Destinations",
+    "Manage Destinations mega-menu places and regions shown on the website.",
+    `${tabButtons([["places", "Places"], ["regions", "Regions"]], tab, "dest-tab")}
+     ${tab === "regions" ? regionsForm : placesForm}
+     <div class="card"><div class="table-wrap">${tab === "regions" ? regionsTable : placesTable}</div></div>`,
+    `<a class="btn sm ghost" href="/destinations" target="_blank" rel="noopener">View live page</a>`,
+  );
+}
+
+function inspirationHubView() {
+  const tab = state.inspirationTab || "links";
+
+  const linksTable = state.inspirationLinks.length
+    ? `<table class="stack-table"><thead><tr><th>Label</th><th>URL</th><th></th></tr></thead><tbody>
+      ${state.inspirationLinks.map((item) => `
+        <tr>
+          <td data-label="Label"><strong>${escapeHtml(item.label)}</strong><br>
+            <span class="badge ${item.published ? "on" : "off"}">${item.published ? "Live" : "Hidden"}</span></td>
+          <td data-label="URL"><code>${escapeHtml(item.href)}</code></td>
+          <td class="row-actions">
+            <button class="btn sm ghost" data-action="edit-inspiration-link" data-id="${item.id}">Edit</button>
+            <button class="btn sm danger" data-action="delete-inspiration-link" data-id="${item.id}">Delete</button>
+          </td>
+        </tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><i data-lucide="link"></i>No menu links yet.</div>`;
+
+  const topicsTable = state.inspirationTopics.length
+    ? `<table class="stack-table"><thead><tr><th>Topic</th><th>Summary</th><th></th></tr></thead><tbody>
+      ${state.inspirationTopics.map((item) => `
+        <tr>
+          <td data-label="Topic"><strong>${escapeHtml(item.title)}</strong><br><code>/${escapeHtml(item.slug)}</code><br>
+            <span class="badge ${item.published ? "on" : "off"}">${item.published ? "Live" : "Hidden"}</span></td>
+          <td data-label="Summary">${escapeHtml(item.summary || "")}</td>
+          <td class="row-actions">
+            <button class="btn sm ghost" data-action="edit-inspiration-topic" data-id="${item.id}">Edit</button>
+            <button class="btn sm danger" data-action="delete-inspiration-topic" data-id="${item.id}">Delete</button>
+          </td>
+        </tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><i data-lucide="book-open"></i>No topics yet.</div>`;
+
+  const monthsTable = state.inspirationMonths.length
+    ? `<table class="stack-table"><thead><tr><th>Month</th><th>Climate</th><th></th></tr></thead><tbody>
+      ${state.inspirationMonths.map((item) => `
+        <tr>
+          <td data-label="Month"><strong>${escapeHtml(item.name)}</strong><br>
+            <span class="badge ${item.published ? "on" : "off"}">${item.published ? "Live" : "Hidden"}</span></td>
+          <td data-label="Climate">${escapeHtml(item.climate || "")}</td>
+          <td class="row-actions">
+            <button class="btn sm ghost" data-action="edit-inspiration-month" data-id="${item.id}">Edit</button>
+            <button class="btn sm danger" data-action="delete-inspiration-month" data-id="${item.id}">Delete</button>
+          </td>
+        </tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><i data-lucide="calendar"></i>No months yet.</div>`;
+
+  const linksForm = `<form class="panel" id="inspiration-link-form" style="margin-bottom:18px">
+      <div class="panel-head"><span class="dot"></span><h2>Add or edit menu link</h2></div>
+      <div class="form-grid">
+        ${field({ name: "label", label: "Label", placeholder: "Short safari breaks", required: true })}
+        ${field({ name: "href", label: "URL path", placeholder: "/inspiration/short-breaks", required: true, hint: "Use site paths like /inspiration or /tours" })}
+        ${field({ name: "sortOrder", label: "Sort order", type: "number", value: "0" })}
+        <div class="switch"><input type="checkbox" name="published" checked /> Published</div>
+        <input type="hidden" name="id" />
+      </div>
+      <button class="btn gold" style="margin-top:16px" type="submit">Save link</button>
+    </form>`;
+
+  const topicsForm = `<form class="panel" id="inspiration-topic-form" style="margin-bottom:18px">
+      <div class="panel-head"><span class="dot"></span><h2>Add or edit topic page</h2></div>
+      <div class="form-grid">
+        ${field({ name: "title", label: "Title", required: true })}
+        ${field({ name: "slug", label: "URL slug", placeholder: "short-breaks" })}
+        ${field({ name: "eyebrow", label: "Eyebrow", placeholder: "3–5 day ideas" })}
+        ${field({ name: "summary", label: "Summary", multiline: true, extra: "full", required: true })}
+        ${field({ name: "body", label: "Body (one paragraph per line)", multiline: true, extra: "full" })}
+        ${field({ name: "ctaLabel", label: "Button text", placeholder: "Plan a short break" })}
+        ${field({ name: "ctaHref", label: "Button URL", placeholder: "/contact" })}
+        ${field({ name: "relatedPostSlugs", label: "Related story slugs (one per line)", multiline: true, extra: "full" })}
+        ${field({ name: "sortOrder", label: "Sort order", type: "number", value: "0" })}
+        <div class="switch"><input type="checkbox" name="published" checked /> Published</div>
+        <input type="hidden" name="id" />
+      </div>
+      <button class="btn gold" style="margin-top:16px" type="submit">Save topic</button>
+    </form>`;
+
+  const monthsForm = `<form class="panel" id="inspiration-month-form" style="margin-bottom:18px">
+      <div class="panel-head"><span class="dot"></span><h2>Add or edit month guide</h2></div>
+      <div class="form-grid">
+        ${field({ name: "name", label: "Month name", placeholder: "January", required: true })}
+        ${field({ name: "slug", label: "URL slug", placeholder: "january" })}
+        ${field({ name: "climate", label: "Climate line", placeholder: "Short dry season" })}
+        ${field({ name: "summary", label: "Summary", multiline: true, extra: "full", required: true })}
+        ${field({ name: "highlights", label: "Highlights (one per line)", multiline: true, extra: "full" })}
+        ${field({ name: "bestFor", label: "Best for (one per line)", multiline: true, extra: "full" })}
+        ${field({ name: "sortOrder", label: "Sort order", type: "number", value: "0" })}
+        <div class="switch"><input type="checkbox" name="published" checked /> Published</div>
+        <input type="hidden" name="id" />
+      </div>
+      <button class="btn gold" style="margin-top:16px" type="submit">Save month</button>
+    </form>`;
+
+  const activeForm = tab === "topics" ? topicsForm : tab === "months" ? monthsForm : linksForm;
+  const activeTable = tab === "topics" ? topicsTable : tab === "months" ? monthsTable : linksTable;
+
+  return layout(
+    "Inspiration",
+    "Manage Inspiration mega-menu links, topic pages, and month guides. Stories/posts are under Stories.",
+    `${tabButtons([["links", "Menu links"], ["topics", "Topics"], ["months", "Months"]], tab, "inspiration-tab")}
+     ${activeForm}
+     <div class="card"><div class="table-wrap">${activeTable}</div></div>`,
+    `<a class="btn sm ghost" href="/inspiration" target="_blank" rel="noopener">View live page</a>`,
+  );
+}
+
 function subscribersView() {
   return layout(
     "Subscribers",
@@ -1006,19 +1201,46 @@ function syncGalleryHidden(row) {
   if (hidden && url) hidden.value = url.value;
 }
 
+async function loadOptional(path) {
+  try {
+    return await api(path);
+  } catch {
+    return [];
+  }
+}
+
 async function loadAll() {
-  const [dashboard, tours, posts, gallery, inquiries, testimonials, faqs, subscribers, settings] =
-    await Promise.all([
-      api("/admin/dashboard"),
-      api("/admin/tours"),
-      api("/admin/posts"),
-      api("/admin/gallery"),
-      api("/admin/inquiries"),
-      api("/admin/testimonials"),
-      api("/admin/faqs"),
-      api("/admin/subscribers"),
-      api("/admin/settings"),
-    ]);
+  const [
+    dashboard,
+    tours,
+    posts,
+    gallery,
+    inquiries,
+    testimonials,
+    faqs,
+    subscribers,
+    settings,
+    destinations,
+    destinationRegions,
+    inspirationLinks,
+    inspirationTopics,
+    inspirationMonths,
+  ] = await Promise.all([
+    api("/admin/dashboard"),
+    api("/admin/tours"),
+    api("/admin/posts"),
+    api("/admin/gallery"),
+    api("/admin/inquiries"),
+    api("/admin/testimonials"),
+    api("/admin/faqs"),
+    api("/admin/subscribers"),
+    api("/admin/settings"),
+    loadOptional("/admin/destinations"),
+    loadOptional("/admin/destination-regions"),
+    loadOptional("/admin/inspiration-links"),
+    loadOptional("/admin/inspiration-topics"),
+    loadOptional("/admin/inspiration-months"),
+  ]);
   Object.assign(state, {
     dashboard,
     tours,
@@ -1028,6 +1250,11 @@ async function loadAll() {
     testimonials,
     faqs,
     subscribers,
+    destinations: Array.isArray(destinations) ? destinations : [],
+    destinationRegions: Array.isArray(destinationRegions) ? destinationRegions : [],
+    inspirationLinks: Array.isArray(inspirationLinks) ? inspirationLinks : [],
+    inspirationTopics: Array.isArray(inspirationTopics) ? inspirationTopics : [],
+    inspirationMonths: Array.isArray(inspirationMonths) ? inspirationMonths : [],
     settings: cleanSettings(settings),
   });
 }
@@ -1074,7 +1301,9 @@ async function render() {
     else if (path.startsWith("/inquiries/") && parts[1]) {
       state.editing = await api(`/admin/inquiries/${parts[1]}`);
       app.innerHTML = inquiryDetailView();
-    } else if (path === "/tours") app.innerHTML = toursView();
+    }     else if (path === "/tours") app.innerHTML = toursView();
+    else if (path === "/destinations") app.innerHTML = destinationsView();
+    else if (path === "/inspiration") app.innerHTML = inspirationHubView();
     else if (path === "/inquiries") app.innerHTML = inquiriesView();
     else if (path === "/gallery") app.innerHTML = galleryView();
     else if (path === "/testimonials") app.innerHTML = testimonialsView();
@@ -1199,6 +1428,51 @@ document.addEventListener("submit", async (event) => {
       else await api("/admin/faqs", { method: "POST", json: payload });
       await loadAll();
       toast("FAQ saved.");
+      render();
+      return;
+    }
+    if (form.id === "destination-form") {
+      const payload = { ...obj, published: data.get("published") === "on", sortOrder: Number(obj.sortOrder || 0) };
+      if (obj.id) await api(`/admin/destinations/${obj.id}`, { method: "PUT", json: payload });
+      else await api("/admin/destinations", { method: "POST", json: payload });
+      await loadAll();
+      toast("Destination saved. Refresh the website to see it.");
+      render();
+      return;
+    }
+    if (form.id === "destination-region-form") {
+      const payload = { ...obj, published: data.get("published") === "on", sortOrder: Number(obj.sortOrder || 0) };
+      if (obj.id) await api(`/admin/destination-regions/${obj.id}`, { method: "PUT", json: payload });
+      else await api("/admin/destination-regions", { method: "POST", json: payload });
+      await loadAll();
+      toast("Region saved. Refresh the website to see it.");
+      render();
+      return;
+    }
+    if (form.id === "inspiration-link-form") {
+      const payload = { ...obj, published: data.get("published") === "on", sortOrder: Number(obj.sortOrder || 0) };
+      if (obj.id) await api(`/admin/inspiration-links/${obj.id}`, { method: "PUT", json: payload });
+      else await api("/admin/inspiration-links", { method: "POST", json: payload });
+      await loadAll();
+      toast("Inspiration link saved.");
+      render();
+      return;
+    }
+    if (form.id === "inspiration-topic-form") {
+      const payload = { ...obj, published: data.get("published") === "on", sortOrder: Number(obj.sortOrder || 0) };
+      if (obj.id) await api(`/admin/inspiration-topics/${obj.id}`, { method: "PUT", json: payload });
+      else await api("/admin/inspiration-topics", { method: "POST", json: payload });
+      await loadAll();
+      toast("Inspiration topic saved.");
+      render();
+      return;
+    }
+    if (form.id === "inspiration-month-form") {
+      const payload = { ...obj, published: data.get("published") === "on", sortOrder: Number(obj.sortOrder || 0) };
+      if (obj.id) await api(`/admin/inspiration-months/${obj.id}`, { method: "PUT", json: payload });
+      else await api("/admin/inspiration-months", { method: "POST", json: payload });
+      await loadAll();
+      toast("Month guide saved.");
       render();
       return;
     }
@@ -1342,6 +1616,94 @@ document.addEventListener("click", async (event) => {
     form.scrollIntoView({ behavior: "smooth" });
     return;
   }
+  if (action === "dest-tab") {
+    state.destTab = actionEl.dataset.tab || "places";
+    render();
+    return;
+  }
+  if (action === "inspiration-tab") {
+    state.inspirationTab = actionEl.dataset.tab || "links";
+    render();
+    return;
+  }
+  if (action === "edit-destination") {
+    const item = state.destinations.find((row) => String(row.id) === String(id));
+    const form = $("#destination-form");
+    if (!item || !form) return;
+    form.name.value = item.name || "";
+    form.slug.value = item.slug || "";
+    form.summary.value = item.summary || "";
+    form.body.value = linesValue(item.body);
+    form.highlights.value = linesValue(item.highlights);
+    form.bestFor.value = linesValue(item.bestFor);
+    form.parkMatch.value = linesValue(item.parkMatch);
+    form.sortOrder.value = item.sortOrder || 0;
+    form.published.checked = !!item.published;
+    form.id.value = item.id;
+    form.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (action === "edit-destination-region") {
+    const item = state.destinationRegions.find((row) => String(row.id) === String(id));
+    const form = $("#destination-region-form");
+    if (!item || !form) return;
+    form.name.value = item.name || "";
+    form.slug.value = item.slug || "";
+    form.summary.value = item.summary || "";
+    form.body.value = linesValue(item.body);
+    form.destinationSlugs.value = linesValue(item.destinationSlugs);
+    form.sortOrder.value = item.sortOrder || 0;
+    form.published.checked = !!item.published;
+    form.id.value = item.id;
+    form.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (action === "edit-inspiration-link") {
+    const item = state.inspirationLinks.find((row) => String(row.id) === String(id));
+    const form = $("#inspiration-link-form");
+    if (!item || !form) return;
+    form.label.value = item.label || "";
+    form.href.value = item.href || "";
+    form.sortOrder.value = item.sortOrder || 0;
+    form.published.checked = !!item.published;
+    form.id.value = item.id;
+    form.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (action === "edit-inspiration-topic") {
+    const item = state.inspirationTopics.find((row) => String(row.id) === String(id));
+    const form = $("#inspiration-topic-form");
+    if (!item || !form) return;
+    form.title.value = item.title || "";
+    form.slug.value = item.slug || "";
+    form.eyebrow.value = item.eyebrow || "";
+    form.summary.value = item.summary || "";
+    form.body.value = linesValue(item.body);
+    form.ctaLabel.value = item.ctaLabel || "";
+    form.ctaHref.value = item.ctaHref || "";
+    form.relatedPostSlugs.value = linesValue(item.relatedPostSlugs);
+    form.sortOrder.value = item.sortOrder || 0;
+    form.published.checked = !!item.published;
+    form.id.value = item.id;
+    form.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (action === "edit-inspiration-month") {
+    const item = state.inspirationMonths.find((row) => String(row.id) === String(id));
+    const form = $("#inspiration-month-form");
+    if (!item || !form) return;
+    form.name.value = item.name || "";
+    form.slug.value = item.slug || "";
+    form.climate.value = item.climate || "";
+    form.summary.value = item.summary || "";
+    form.highlights.value = linesValue(item.highlights);
+    form.bestFor.value = linesValue(item.bestFor);
+    form.sortOrder.value = item.sortOrder || 0;
+    form.published.checked = !!item.published;
+    form.id.value = item.id;
+    form.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
   if (action === "edit-gallery") {
     state.galleryEdit = state.gallery.find((row) => String(row.id) === String(id)) || null;
     render();
@@ -1384,6 +1746,36 @@ document.addEventListener("click", async (event) => {
       title: "Delete this FAQ?",
       message: "The question will be removed from the contact page.",
       confirmLabel: "Delete FAQ",
+    },
+    "delete-destination": {
+      path: "/admin/destinations/",
+      title: "Delete this destination?",
+      message: "It will disappear from the Destinations menu and pages.",
+      confirmLabel: "Delete destination",
+    },
+    "delete-destination-region": {
+      path: "/admin/destination-regions/",
+      title: "Delete this region?",
+      message: "It will disappear from the Destinations menu.",
+      confirmLabel: "Delete region",
+    },
+    "delete-inspiration-link": {
+      path: "/admin/inspiration-links/",
+      title: "Delete this menu link?",
+      message: "It will disappear from the Inspiration mega-menu.",
+      confirmLabel: "Delete link",
+    },
+    "delete-inspiration-topic": {
+      path: "/admin/inspiration-topics/",
+      title: "Delete this topic?",
+      message: "The topic page will no longer appear on the website.",
+      confirmLabel: "Delete topic",
+    },
+    "delete-inspiration-month": {
+      path: "/admin/inspiration-months/",
+      title: "Delete this month guide?",
+      message: "It will disappear from Ideas by month.",
+      confirmLabel: "Delete month",
     },
     "delete-subscriber": {
       path: "/admin/subscribers/",

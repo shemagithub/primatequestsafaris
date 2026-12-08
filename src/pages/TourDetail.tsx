@@ -97,7 +97,7 @@ export default function TourDetail() {
         <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6 md:left-12 w-8 h-8 sm:w-12 sm:h-12 border-b-2 border-l-2 border-accent z-20 pointer-events-none" />
         <div className="absolute bottom-4 sm:bottom-6 right-4 sm:right-6 md:right-12 w-8 h-8 sm:w-12 sm:h-12 border-b-2 border-r-2 border-accent z-20 pointer-events-none" />
 
-        <div className="container mx-auto px-4 md:px-6 relative z-10 pb-10 sm:pb-16 pt-28 sm:pt-32">
+        <div className="container mx-auto px-4 md:px-6 relative z-10 pb-10 sm:pb-16 pt-32 sm:pt-36">
           <ScrollReveal>
             <Link href="/tours">
               <span className="inline-flex items-center gap-2 text-white/70 hover:text-accent transition-colors cursor-pointer text-sm uppercase tracking-wider font-bold mb-8">

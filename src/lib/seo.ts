@@ -34,6 +34,12 @@ export const pageMeta = {
     description:
       "Plan a Rwanda gorilla trek with Primate Quest Safaris. Local guides, Volcanoes National Park permits, chimpanzees in Nyungwe, and tailor-made wildlife itineraries from Kigali.",
   },
+  destinations: {
+    path: "/destinations",
+    title: "Safari Destinations | Rwanda Parks & East Africa",
+    description:
+      "Explore Volcanoes National Park, Nyungwe National Park, Akagera, Kigali, and East Africa combo destinations with Primate Quest Safaris.",
+  },
   tours: {
     path: "/tours",
     title: "Rwanda Safari Tours & Gorilla Trekking Expeditions",
@@ -52,11 +58,17 @@ export const pageMeta = {
     description:
       "Photographs from gorilla trekking in Volcanoes National Park, chimpanzees in Nyungwe, Akagera safaris, and the hills of Rwanda.",
   },
-  blog: {
-    path: "/blog",
-    title: "Rwanda Safari Journal | Gorilla Trekking Stories & Tips",
+  inspiration: {
+    path: "/inspiration",
+    title: "Rwanda Safari Inspiration | Stories, Seasons & Trip Ideas",
     description:
-      "Guides and stories from Primate Quest Safaris: gorilla trekking prep, the best time to visit Rwanda, Nyungwe chimpanzees, and conservation.",
+      "Guides and stories from Primate Quest Safaris: gorilla trekking prep, the best time to visit Rwanda, month-by-month ideas, and conservation.",
+  },
+  blog: {
+    path: "/inspiration",
+    title: "Rwanda Safari Inspiration | Stories, Seasons & Trip Ideas",
+    description:
+      "Guides and stories from Primate Quest Safaris: gorilla trekking prep, the best time to visit Rwanda, month-by-month ideas, and conservation.",
   },
   contact: {
     path: "/contact",
@@ -177,7 +189,7 @@ export function articleJsonLd(post: {
     "@type": "BlogPosting",
     headline: post.title,
     description: truncateMeta(post.excerpt || post.body || "", 160),
-    url: absoluteUrl(`/blog/${post.slug}`),
+    url: absoluteUrl(`/inspiration/${post.slug}`),
     image: absoluteUrl(post.image || DEFAULT_OG_IMAGE),
     author: {
       "@type": "Organization",

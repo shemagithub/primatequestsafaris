@@ -10,9 +10,14 @@ import { trackPageView } from '@/lib/analytics';
 const Home = lazy(() => import('@/pages/Home'));
 const Tours = lazy(() => import('@/pages/Tours'));
 const TourDetail = lazy(() => import('@/pages/TourDetail'));
+const Destinations = lazy(() => import('@/pages/Destinations'));
+const DestinationDetail = lazy(() => import('@/pages/DestinationDetail'));
+const DestinationRegion = lazy(() => import('@/pages/DestinationRegion'));
 const About = lazy(() => import('@/pages/About'));
-const Blog = lazy(() => import('@/pages/Blog'));
-const BlogPost = lazy(() => import('@/pages/BlogPost'));
+const Inspiration = lazy(() => import('@/pages/Inspiration'));
+const InspirationSlug = lazy(() => import('@/pages/InspirationSlug'));
+const InspirationWhen = lazy(() => import('@/pages/InspirationWhen'));
+const Redirect = lazy(() => import('@/pages/Redirect'));
 const Gallery = lazy(() => import('@/pages/Gallery'));
 const Contact = lazy(() => import('@/pages/Contact'));
 const NotFound = lazy(() => import('@/pages/not-found'));
@@ -68,11 +73,25 @@ function Router() {
     <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/destinations/region/:slug" component={DestinationRegion} />
+        <Route path="/destinations/nyungwe-forest">
+          {() => <Redirect to="/destinations/nyungwe-national-park" />}
+        </Route>
+        <Route path="/destinations/:slug" component={DestinationDetail} />
+        <Route path="/destinations" component={Destinations} />
         <Route path="/tours/:id" component={TourDetail} />
         <Route path="/tours" component={Tours} />
         <Route path="/about" component={About} />
-        <Route path="/blog/:slug" component={BlogPost} />
-        <Route path="/blog" component={Blog} />
+        <Route path="/inspiration/when/:month" component={InspirationWhen} />
+        <Route path="/inspiration/when" component={InspirationWhen} />
+        <Route path="/inspiration/:slug" component={InspirationSlug} />
+        <Route path="/inspiration" component={Inspiration} />
+        <Route path="/blog/:slug">
+          {(params) => <Redirect to={`/inspiration/${params.slug}`} />}
+        </Route>
+        <Route path="/blog">
+          {() => <Redirect to="/inspiration" />}
+        </Route>
         <Route path="/gallery" component={Gallery} />
         <Route path="/contact" component={Contact} />
         <Route component={NotFound} />

@@ -228,14 +228,13 @@ export default function Contact() {
         }
       `}</style>
       
-      <div className="fixed top-0 left-0 w-full h-[2px] bg-accent z-[100]" />
       <Navbar />
       <main id="main-content">
       
       <div className="w-full relative z-10 bg-background">
         
         {/* Header - shown above split screen */}
-        <div className="pt-32 sm:pt-40 pb-12 sm:pb-16 hidden lg:block relative overflow-hidden bg-background">
+        <div className="pt-36 sm:pt-44 pb-12 sm:pb-16 hidden lg:block relative overflow-hidden bg-background">
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03]">
             <span className="text-[15vw] font-display font-bold text-primary tracking-tighter">CONTACT</span>
           </div>
@@ -250,7 +249,7 @@ export default function Contact() {
         <section className="flex flex-col lg:flex-row min-h-[100dvh] lg:min-h-[850px] border-t border-border">
           
           {/* Left Panel */}
-          <div className="lg:w-[40%] bg-primary text-white relative overflow-hidden flex flex-col pt-28 sm:pt-32 lg:pt-16 p-6 sm:p-8 lg:p-16 leaf-bg shadow-2xl z-10">
+          <div className="lg:w-[40%] bg-primary text-white relative overflow-hidden flex flex-col pt-32 sm:pt-36 lg:pt-16 p-6 sm:p-8 lg:p-16 leaf-bg shadow-2xl z-10">
             <div className="absolute inset-0 z-0 opacity-10 pointer-events-none">
               <div className="absolute top-0 left-0 w-full h-[200%] bg-gradient-to-r from-transparent via-accent/40 to-transparent w-1/2 animate-[goldShimmer_6s_infinite]" />
             </div>
@@ -283,36 +282,70 @@ export default function Contact() {
                 </div>
 
                 <div className="space-y-8 mb-12">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full border border-accent/50 flex items-center justify-center shrink-0">
-                      <MapPin className="text-accent w-4 h-4" />
+                  {(settings.address_line1 || settings.address_line2 || settings.address_city) ? (
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full border border-accent/50 flex items-center justify-center shrink-0">
+                        <MapPin className="text-accent w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold uppercase tracking-wider text-[10px] mb-1 text-white/50">Address</h4>
+                        <p className="font-sans text-sm leading-relaxed text-white">
+                          {[settings.address_line1, settings.address_line2, settings.address_city]
+                            .filter(Boolean)
+                            .map((line, i) => (
+                              <span key={`${line}-${i}`}>
+                                {i > 0 ? <br /> : null}
+                                {line}
+                              </span>
+                            ))}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-bold uppercase tracking-wider text-[10px] mb-1 text-white/50">Address</h4>
-                      <p className="font-sans text-sm leading-relaxed text-white">{settings.address_line1}<br />{settings.address_line2}<br />{settings.address_city}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full border border-accent/50 flex items-center justify-center shrink-0">
-                      <Phone className="text-accent w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold uppercase tracking-wider text-[10px] mb-1 text-white/50">Phone & WhatsApp</h4>
-                      <p className="font-sans text-sm text-white">{settings.phone}</p>
-                    </div>
-                  </div>
+                  ) : null}
 
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full border border-accent/50 flex items-center justify-center shrink-0">
-                      <Mail className="text-accent w-4 h-4" />
+                  {settings.phone ? (
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full border border-accent/50 flex items-center justify-center shrink-0">
+                        <Phone className="text-accent w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold uppercase tracking-wider text-[10px] mb-1 text-white/50">Phone & WhatsApp</h4>
+                        <a
+                          href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                          className="font-sans text-sm text-white hover:text-accent transition-colors"
+                        >
+                          {settings.phone}
+                        </a>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-bold uppercase tracking-wider text-[10px] mb-1 text-white/50">Email</h4>
-                      <p className="font-sans text-sm text-white mb-1">{settings.email}</p>
-                      <p className="font-sans text-sm text-white">{settings.email_bookings}</p>
+                  ) : null}
+
+                  {(settings.email || settings.email_bookings) ? (
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full border border-accent/50 flex items-center justify-center shrink-0">
+                        <Mail className="text-accent w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold uppercase tracking-wider text-[10px] mb-1 text-white/50">Email</h4>
+                        {settings.email ? (
+                          <a
+                            href={`mailto:${settings.email}`}
+                            className="block font-sans text-sm text-white hover:text-accent transition-colors mb-1"
+                          >
+                            {settings.email}
+                          </a>
+                        ) : null}
+                        {settings.email_bookings ? (
+                          <a
+                            href={`mailto:${settings.email_bookings}`}
+                            className="block font-sans text-sm text-white hover:text-accent transition-colors"
+                          >
+                            {settings.email_bookings}
+                          </a>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
 
                   <div className="mt-8 inline-flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
                     <div className={`w-2 h-2 rounded-full ${isOpen ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} />
